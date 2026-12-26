@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -22,91 +23,46 @@
       font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
     }
-    .wrap { max-width: 780px; margin: 0 auto; }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 20px; }
     header {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
+      align-items: baseline;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
     }
-    h1 { margin: 0; font-size: 1.5rem; }
-    .sub { color: var(--muted); font-size: 0.9rem; }
-    .actions, .tabs, .row { display: flex; gap: 8px; flex-wrap: wrap; }
-    button {
-      background: var(--accent);
-      color: #042f2e;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button.secondary {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    button.active {
-      outline: 2px solid var(--accent);
-      background: #134e4a;
-      color: #ecfdf5;
-    }
+    h1 { margin: 0; font-size: 1.8rem; }
+    .sub { color: var(--muted); font-size: 0.95rem; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
-      margin-bottom: 14px;
+      margin-top: 16px;
     }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
       gap: 10px;
+      margin-top: 12px;
     }
     .slot {
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-    }
-    .slot .name { color: var(--muted); font-size: 0.85rem; }
-    .slot .time { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
-    input, select {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
-      flex: 1;
-      min-width: 140px;
-    }
-    .mushaf-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
       text-align: center;
-      margin-top: 10px;
     }
-    .mushaf-box img {
-      width: 100%;
-      max-height: 78vh;
-      object-fit: contain;
-      border-radius: 8px;
-      background: #fff;
-    }
-    .status { margin-top: 10px; font-size: 0.9rem; color: #6ee7b7; }
-    .hidden { display: none; }
+    .slot strong { display: block; color: var(--accent); margin-bottom: 4px; }
+    .status { margin-top: 12px; font-size: 0.9rem; color: var(--muted); }
     footer {
       text-align: center;
       color: var(--muted);
       font-size: 0.85rem;
-      margin-top: 20px;
+      margin-top: 28px;
+      padding-bottom: 20px;
     }
   </style>
 </head>
@@ -115,4 +71,54 @@
     <header>
       <div>
         <h1>Nooraya</h1>
-        <div class="sub" id="locationLabel">Conakry,
+        <div class="sub" id="locationLabel">Conakry, Guinée</div>
+      </div>
+      <div class="sub" id="dateLabel"></div>
+    </header>
+
+    <section class="card">
+      <strong>Horaires de prière</strong>
+      <div class="grid" id="timings">
+        <div class="slot"><strong>Fajr</strong><span id="Fajr">--:--</span></div>
+        <div class="slot"><strong>Dhuhr</strong><span id="Dhuhr">--:--</span></div>
+        <div class="slot"><strong>Asr</strong><span id="Asr">--:--</span></div>
+        <div class="slot"><strong>Maghrib</strong><span id="Maghrib">--:--</span></div>
+        <div class="slot"><strong>Isha</strong><span id="Isha">--:--</span></div>
+      </div>
+      <div class="status" id="status">Chargement des horaires...</div>
+    </section>
+
+    <section class="card">
+      <strong>Coran & Adhan</strong>
+      <p class="sub">Version PWA prête pour l'installation sur l'écran d'accueil.</p>
+    </section>
+
+    <footer>Conçu par Alpha Bella Sow</footer>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const dateEl = document.getElementById("dateLabel");
+
+    fetch("https://api.aladhan.com/v1/timingsByCity?city=Conakry&country=Guinea&method=3")
+      .then((r) => r.json())
+      .then((data) => {
+        const t = data?.data?.timings;
+        if (!t) throw new Error("Réponse vide");
+        ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"].forEach((p) => {
+          const el = document.getElementById(p);
+          if (el && t[p]) el.textContent = t[p];
+        });
+        dateEl.textContent = data.data.date?.readable || "";
+        statusEl.textContent = "Horaires à jour pour Conakry.";
+      })
+      .catch(() => {
+        statusEl.textContent = "Hors ligne ou réseau lent : affichage en mode secours.";
+      });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
