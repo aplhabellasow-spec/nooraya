@@ -1,5 +1,5 @@
-const CACHE_NAME = "nooraya-v1";
-const MEDIA_CACHE = "nooraya-media-v1";
+const CACHE_NAME = "nooraya-v2";
+const MEDIA_CACHE = "nooraya-media-v2";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
