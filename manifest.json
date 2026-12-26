@@ -1,0 +1,11 @@
+{
+  "name": "Nooraya",
+  "short_name": "Nooraya",
+  "description": "Coran (604 pages, 114 sourates), horaires de prière et Adhan — Conçu par Alpha Bella Sow",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "fr"
+}
