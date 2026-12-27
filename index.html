@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f7f3e8" />
+  <title>Nooraya</title>
+  <style>
+    :root {
+      --bg: #f7f3e8;
+      --bg-2: #efe8d5;
+      --card: rgba(255, 253, 248, 0.96);
+      --card-2: #f2ece0;
+      --gold: #9a7418;
+      --gold-soft: rgba(154, 116, 24, 0.28);
+      --emerald: #176b57;
+      --text: #1a212b;
+      --muted: #5a6577;
+      --quran-size: 1.55rem;
+      --watermark-opacity: 0.14;
+    }
+    body[data-theme="night"] {
+      --bg: #05080f;
+      --bg-2: #0c1424;
+      --card: rgba(13, 21, 34, 0.95);
+      --card-2: #142033;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.30);
+      --emerald: #26a688;
+      --text: #f5f1e6;
+      --muted: #a6b0c3;
+      --watermark-opacity: 0.11;
+    }
+    body[data-theme="emerald"] {
+      --bg: #e9f4ef;
+      --bg-2: #d7ebe2;
+      --card: rgba(252, 255, 253, 0.96);
+      --card-2: #e3f0ea;
+      --gold: #176b57;
+      --gold-soft: rgba(23, 107, 87, 0.28);
+      --emerald: #9a7418;
+      --text: #12211c;
+      --muted: #4b635a;
+      --watermark-opacity: 0.13;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(154, 116, 24, 0.10), transparent 42%),
+        radial-gradient(circle at 85% 12%, rgba(23, 107, 87, 0.09), transparent 45%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+    }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--card); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--gold-soft);
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--gold);
+      background: var(--card-2); display: grid; place-items: center; color: var(--gold);
+      font-size: 18px; font-weight: 700; flex-shrink: 0;
+    }
+    .brand-title { font-weight: 700; font-size: 1rem; color: var(--gold); }
+    .brand-sub { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 6px; position: relative; }
+    .tabs {
+      position: sticky; top: 59px; z-index: 25;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      padding: 8px 12px; background: var(--card);
+      border-bottom: 1px solid var(--gold-soft);
+    }
+    .tab-btn {
+      padding: 8px 6px; font-size: 0.82rem; border-radius: 10px;
+      background: var(--card-2); color: var(--muted); border: 1px solid transparent;
+    }
+    .tab-btn.active { color: var(--gold); border-color: var(--gold); background: rgba(154, 116, 24, 0.14); }
+    .menu-popover {
+      position: absolute; right: 0; top: 44px; min-width: 215px;
+      background: var(--card); border: 1px solid var(--gold); border-radius: 12px;
+      padding: 6px; display: none; flex-direction: column; gap: 4px; z-index: 60;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+    }
+    .menu-popover.open { display: flex; }
+    .menu-popover button { text-align: left; background: transparent; border: 0; padding: 9px 10px; border-radius: 8px; }
+    .menu-popover button:hover { background: var(--card-2); }
+    main { max-width: 780px; margin: 0 auto; padding: 14px; display: grid; gap: 12px; }
+    .card, .controls, .panel, .settings-box {
+      background: var(--card); border: 1px solid var(--gold-soft);
+      border-radius: 14px; padding: 12px; display: grid; gap: 10px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+    .creator-banner {
+      border-left: 4px solid var(--gold);
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: grid;
+      gap: 4px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    select, input, button {
+      background: var(--card-2); color: var(--text);
+      border: 1px solid var(--gold-soft); border-radius: 10px; padding: 9px 11px; font-size: 0.92rem;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.gold { background: var(--gold); color: #ffffff; border-color: var(--gold); }
+    .meta-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: 0.85rem; color: var(--gold); font-weight: 600; }
+    .mushaf-frame {
+      position: relative; background: var(--card);
+      border: 1px solid var(--gold-soft); border-radius: 18px; padding: 20px 16px; min-height: 360px; overflow: hidden;
+    }
+    .mushaf-frame::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--watermark-opacity);
+      background-repeat: repeat; background-size: 136px 136px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='136' height='136' viewBox='0 0 136 136'%3E%3Cg fill='none' stroke='%239a7418' stroke-width='1.2'%3E%3Ccircle cx='68' cy='68' r='16'/%3E%3Cpath d='M68 16c10 16 10 34 0 52-10-18-10-36 0-52zm0 52c10 16 10 34 0 52-10-18-10-36 0-52zM16 68c16-10 34-10 52 0-18 10-36 10-52 0zm52 0c16-10 34-10 52 0-18 10-36 10-52 0z'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .mushaf-frame.alt-watermark::before { filter: hue-rotate(112deg) saturate(1.25); }
+    .mushaf-frame.no-watermark::before { opacity: 0; }
+    .mushaf-content {
+      position: relative; z-index: 1; direction: rtl; text-align: center;
+      font-size: var(--quran-size); line-height: 2.35; color: var(--text);
+    }
+    .list-grid { display: grid; gap: 6px; }
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px; background: var(--card-2);
+      border: 1px solid var(--gold-soft); cursor: pointer;
+    }
+    .list-item.active { border-color: var(--emerald); }
+    .prayer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .prayer-box {
+      background: var(--card-2); border: 1px solid var(--gold-soft); border-radius: 12px;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .hidden-view { display: none; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .gold-text { color: var(--gold); font-weight: 700; }
+    .avatar-preview { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 1px solid var(--gold); display: none; }
+    .otp-hint { font-size: 0.8rem; color: var(--emerald); font-weight: 600; min-height: 18px; }
+    .account-box {
+      background: var(--card-2); border: 1px solid var(--gold-soft); border-radius: 14px;
+      padding: 12px; display: grid; gap: 10px; margin-top: 6px;
+    }
+    .account-box label, .settings-box label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">☽</div>
+      <div style="min-width:0;">
+        <div class="brand-title">Nooraya</div>
+        <div class="brand-sub" id="headerSub">Accueil • Pays détecté</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="moreMenuBtn" aria-label="Plus d'options">⋮</button>
+      <div class="menu-popover" id="moreMenu">
+        <button type="button" data-action="settings" id="menuSettings">Paramètres</button>
+        <button type="button" data-action="account" id="menuAccount">Mon compte</button>
+        <button type="button" data-action="clear-logs" id="menuClearLogs">Vider le journal</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Navigation principale">
+    <button type="button" class="tab-btn active" data-tab="home" id="tabHome">Accueil</button>
+    <button type="button" class="tab-btn" data-tab="mushaf" id="tabMushaf">Mushaf</button>
+    <button type="button" class="tab-btn" data-tab="audio" id="tabAudio">Audio</button>
+    <button type="button" class="tab-btn" data-tab="calendar" id="tabCalendar">Calendrier</button>
+  </nav>
+
+  <main>
+    <section id="view-home">
+      <div class="card">
+        <div class="creator-banner">
+          <div class="gold-text" id="creatorTitle">Nooraya — Application conçue et développée par Alpha Bella Sow.</div>
+          <div class="muted" id="creatorDesc">
+            Un espace simple et apaisant pour lire le Mushaf, écouter la récitation et suivre les horaires.
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <div class="gold-text" id="homeHijri">Chargement de la date musulmane...</div>
+            <div class="muted" id="homeThemeLabel">Fond : Classique</div>
+          </div>
+          <div class="row">
+            <button type="button" id="homeOpenAccount">Créer mon compte</button>
+            <button type="button" class="gold" id="homeOpenMushaf">Lire le Mushaf</button>
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" id="homePlayBtn">Écouter page <span id="homePageNum">1</span></button>
+          <button type="button" id="homeShareBtn">Partager</button>
+          <button type="button" id="homeReminderBtn">Rappel : viens lire</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <span class="gold-text" id="homePrayersTitle">Horaires de prière du jour</span>
+          <span class="muted" id="homeCityLabel">Détection...</span>
+        </div>
+        <div class="prayer-grid" id="homePrayerGrid"></div>
+      </div>
+
+      <div class="panel">
+        <div><strong class="gold-text">Journal local :</strong> <span id="logSummary">Aucun partage récent.</span></div>
+      </div>
+    </section>
+
+    <section id="view-mushaf" class="hidden-view">
+      <div class="controls">
+        <div class="meta-bar">
+          <span id="metaInfo">Page 1 / 604 • Juz' 1 • Hizb 1</span>
+          <span id="hijriInfo">Calendrier Hijri</span>
+        </div>
+        <div class="row">
+          <select id="surahSelect" aria-label="Choisir une sourate" style="flex:1;min-width:210px;"></select>
+          <input type="number" id="pageInput" min="1" max="604" value="1" style="width:86px;" aria-label="Numéro de page" />
+        </div>
+        <div class="row">
+          <button type="button" id="prevBtn" style="flex:1;">◀</button>
+          <button type="button" id="nextBtn" style="flex:1;">▶</button>
+        </div>
+        <div class="row">
+          <button type="button" id="audioBtn">Écouter la page</button>
+          <button type="button" class="gold" id="shareBtn">Partager</button>
+        </div>
+      </div>
+
+      <div class="mushaf-frame" id="mushafFrame">
+        <div class="mushaf-content" id="mushafText">Chargement de la page...</div>
+      </div>
+    </section>
+
+    <section id="view-audio" class="hidden-view">
+      <div class="card">
+        <div class="row">
+          <span class="gold-text">10 Récitateurs — Page <span id="audioPageLabel">1</span></span>
+          <div class="row">
+            <button type="button" class="gold" id="audioPlayBtn">Lire</button>
+            <button type="button" id="audioPauseBtn">Pause</button>
+          </div>
+        </div>
+        <div class="list-grid" id="recitersList"></div>
+      </div>
+    </section>
+
+    <section id="view-calendar" class="hidden-view">
+      <div class="card">
+        <div class="row">
+          <div>
+            <div class="gold-text" style="font-size:1.05rem;" id="calHijriMain">Calendrier musulman</div>
+            <div class="muted" id="calGregorianMain">Date grégorienne</div>
+          </div>
+          <button type="button" id="refreshTimesBtn">Actualiser</button>
+        </div>
+        <div class="row">
+          <input type="text" id="cityInput" placeholder="Ville" style="flex:1;" />
+          <input type="text" id="calCountryInput" placeholder="Pays" style="flex:1;" />
+        </div>
+        <div class="prayer-grid" id="calPrayerGrid"></div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="hidden-view">
+      <div class="settings-box">
+        <div class="row">
+          <strong class="gold-text" id="settingsTitle">Paramètres</strong>
+          <button type="button" id="settingsBackBtn">Retour</button>
+        </div>
+
+        <label id="langLabel">Langue / Language / اللغة
+          <select id="languageSelect">
+            <option value="fr">Français</option>
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+
+        <label id="themeModeLabel">Fond selon le temps
+          <select id="themeModeSelect">
+            <option value="auto">Automatique (selon l'heure)</option>
+            <option value="classic">Classique (parchemin)</option>
+            <option value="night">Nuit (sombre)</option>
+            <option value="emerald">Émeraude</option>
+          </select>
+        </label>
+
+        <label>Taille du texte arabe (<span id="fontSizeValue">1.55</span> rem)
+          <input type="range" id="fontSizeRange" min="1.2" max="2.4" step="0.05" value="1.55" />
+        </label>
+
+        <label>Filigrane floral
+          <select id="watermarkMode">
+            <option value="alternate">Alterné</option>
+            <option value="gold">Fixe</option>
+            <option value="off">Désactivé</option>
+          </select>
+        </label>
+
+        <div class="row">
+          <button type="button" id="reminderToggleBtn">Rappels : Activés</button>
+          <button type="button" id="settingsReminderBtn">Tester : viens lire le Coran</button>
+        </div>
+
+        <div class="account-box" id="accountSection">
+          <div class="row">
+            <strong class="gold-text" id="accountTitle">Mon compte</strong>
+          </div>
+
+          <div class="panel" id="accountSummaryCard" style="padding:10px;">
+            <div class="row" style="justify-content:flex-start;gap:12px;">
+              <img id="accountSummaryAvatar" class="avatar-preview" alt="Photo de profil" />
+              <div>
+                <div id="accountSummaryName" style="font-weight:700;">Aucun compte enregistré</div>
+                <div class="muted" id="accountSummaryMeta">Profil local Nooraya</div>
+              </div>
+            </div>
+          </div>
+
+          <form id="accountForm" style="display:grid;gap:10px;">
+            <div class="row">
+              <img id="avatarPreview" class="avatar-preview" alt="Aperçu photo" />
+              <label style="flex:1;">Photo de profil
+                <input type="file" id="photoInput" accept="image/*" />
+              </label>
+            </div>
+            <label>Pays
+              <input type="text" id="countryName" list="countriesList" placeholder="Ex. Guinée, Sénégal, France..." />
+              <datalist id="countriesList">
+                <option value="Guinée"></option>
+                <option value="Sénégal"></option>
+                <option value="Mali"></option>
+                <option value="Côte d'Ivoire"></option>
+                <option value="Burkina Faso"></option>
+                <option value="Maroc"></option>
+                <option value="France"></option>
+                <option value="Canada"></option>
+              </datalist>
+            </label>
+            <label>Mode de réception du code
+              <select id="otpChannel">
+                <option value="sms">Par SMS (sur le numéro)</option>
+                <option value="email">Par E-mail</option>
+              </select>
+            </label>
+            <label>Numéro de téléphone
+              <input type="tel" id="phoneInput" placeholder="620000000" />
+            </label>
+            <label>Adresse e-mail
+              <input type="email" id="emailInput" placeholder="nom@exemple.com" />
+            </label>
+            <label>Date de naissance
+              <input type="date" id="dobInput" />
+            </label>
+            <div class="row">
+              <button type="button" id="sendOtpBtn" style="flex:1;">Envoyer le code</button>
+            </div>
+            <div class="otp-hint" id="otpStatus"></div>
+            <label>Code de confirmation OTP
+              <input type="text" id="otpInput" inputmode="numeric" minlength="4" maxlength="6" placeholder="Entrez le code reçu" />
+            </label>
+            <div class="row">
+              <button type="submit" class="gold" id="saveAccountBtn" style="flex:1;">Enregistrer</button>
+              <button type="button" id="resetAccountBtn">Réinitialiser</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <audio id="quranAudio" preload="none"></audio>
+  </main>
+
+  <script>
+    const SURAHS = [
+      [1,"Al-Fatihah",1],[2,"Al-Baqarah",2],[3,"Ali 'Imran",50],[4,"An-Nisa",77],[5,"Al-Ma'idah",106],
+      [6,"Al-An'am",128],[7,"Al-A'raf",151],[8,"Al-Anfal",177],[9,"At-Tawbah",187],[10,"Yunus",208],
+      [11,"Hud",221],[12,"Yusuf",235],[13,"Ar-Ra'd",249],[14,"Ibrahim",255],[15,"Al-Hijr",262],
+      [16,"An-Nahl",267],[17,"Al-Isra",282],[18,"Al-Kahf",293],[19,"Maryam",305],[20,"Ta-Ha",312],
+      [21,"Al-Anbiya",322],[22,"Al-Hajj",332],[23,"Al-Mu'minun",342],[24,"An-Nur",350],[25,"Al-Furqan",359],
+      [26,"Ash-Shu'ara",367],[27,"An-Naml",377],[28,"Al-Qasas",385],[29,"Al-'Ankabut",396],[30,"Ar-Rum",404],
+      [31,"Luqman",411],[32,"As-Sajdah",415],[33,"Al-Ahzab",418],[34,"Saba",428],[35,"Fatir",434],
+      [36,"Ya-Sin",440],[37,"As-Saffat",446],[38,"Sad",453],[39,"Az-Zumar",458],[40,"Ghafir",467],
+      [41,"Fussilat",477],[42,"Ash-Shura",483],[43,"Az-Zukhruf",489],[44,"Ad-Dukhan",496],[45,"Al-Jathiyah",499],
+      [46,"Al-Ahqaf",502],[47,"Muhammad",507],[48,"Al-Fatih",511],[49,"Al-Hujurat",515],[50,"Qaf",518],
+      [51,"Adh-Dhariyat",520],[52,"At-Tur",523],[53,"An-Najm",526],[54,"Al-Qamar",528],[55,"Ar-Rahman",531],
+      [56,"Al-Waqi'ah",534],[57,"Al-Hadid",537],[58,"Al-Mujadila",542],[59,"Al-Hashr",545],[60,"Al-Mumtahanah",549],
+      [61,"As-Saff",551],[62,"Al-Jumu'ah",553],[63,"Al-Munafiqun",554],[64,"At-Taghabun",556],[65,"At-Talaq",558],
+      [66,"At-Tahrim",560],[67,"Al-Mulk",562],[68,"Al-Qalam",564],[69,"Al-Haqqah",566],[70,"Al-Ma'arij",568],
+      [71,"Nuh",570],[72,"Al-Jinn",572],[73,"Al-Muzzammil",574],[74,"Al-Muddaththir",575],[75,"Al-Qiyamah",577],
+      [76,"Al-Insan",578],[77,"Al-Murssalat",580],[78,"An-Naba",582],[79,"An-Nazi'at",583],[80,"'Abasa",585],
+      [81,"At-Takwir",586],[82,"Al-Infitar",587],[83,"Al-Mutaffifin",587],[84,"Al-Inshiqaq",589],[85,"Al-Buruj",590],
+      [86,"At-Tariq",591],[87,"Al-A'la",591],[88,"Al-Ghashiyah",592],[89,"Al-Fajr",593],[90,"Al-Balad",594],
+      [91,"Ash-Shams",595],[92,"Al-Layl",595],[93,"Ad-Duha",596],[94,"Ash-Sharh",596],[95,"At-Tin",597],
+      [96,"Al-'Alaq",597],[97,"Al-Qadr",598],[98,"Al-Bayyinah",598],[99,"Az-Zalzalah",599],[100,"Al-'Adiyat",599],
+      [101,"Al-Qari'ah",600],[102,"At-Takathur",600],[103,"Al-'Asr",601],[104,"Al-Humazah",601],[105,"Al-Fil",601],
+      [106,"Quraysh",602],[107,"Al-Ma'un",602],[108,"Al-Kawthar",602],[109,"Al-Kafirun",603],[110,"An-Nasr",603],
+      [111,"Al-Masad",603],[112,"Al-Ikhlas",604],[113,"Al-Falaq",604],[114,"An-Nas",604]
+    ];
+
+    const RECITERS = [
+      { id: "Alafasy_128kbps", name: "Mishary Rashid Alafasy" },
+      { id: "Abdurrahmaan_As-Sudais_192kbps", name: "Abdurrahman As-Sudais" },
+      { id: "Husary_128kbps", name: "Mahmoud Khalil Al-Husary" },
+      { id: "Minshawy_Murattal_128kbps", name: "Mohamed Siddiq Al-Minshawi" },
+      { id: "Abdul_Basit_Murattal_192kbps", name: "Abdul Basit Abdus Samad" },
+      { id: "Maher_AlMuaiqly_128kbps", name: "Maher Al Muaiqly" },
+      { id: "Saood_ash-Shuraym_128kbps", name: "Sa'ud Ash-Shuraym" },
+      { id: "Ghamadi_40kbps", name: "Saad Al-Ghamdi" },
+      { id: "Abu_Bakr_Ash-Shaatree_128kbps", name: "Abu Bakr Ash-Shatri" },
+      { id: "Hani_Rifai_192kbps", name: "Hani Ar-Rifai" }
+    ];
+
+    const I18N = {
+      fr: {
+        home: "Accueil", mushaf: "Mushaf", audio: "Audio", calendar: "Calendrier",
+        creatorTitle: "Nooraya — Application conçue et développée par Alpha Bella Sow.",
+        creatorDesc: "Un espace simple et apaisant pour lire le Mushaf, écouter la récitation et suivre les horaires.",
+        openAccount: "Créer mon compte", openMushaf: "Lire le Mushaf", reminderBtn: "Rappel : viens lire",
+        reminderMsg: "Viens lire le Coran et écouter la récitation du jour sur Nooraya.",
+        prayersTitle: "Horaires de prière du jour", settings: "Paramètres", account: "Mon compte",
+        clearLogs: "Vider le journal", back: "Retour"
+      },
+      ar: {
+        home: "الرئيسية", mushaf: "المصحف", audio: "الصوت", calendar: "التقويم",
+        creatorTitle: "نورايا — تطبيق صممه وطوّره ألفا بيلا سو.",
+        creatorDesc: "مساحة بسيطة ومريحة لقراءة المصحف والاستماع إلى التلاوة ومتابعة المواقيت.",
+        openAccount: "إنشاء حسابي", openMushaf: "فتح المصحف", reminderBtn: "تذكير: اقرأ القرآن",
+        reminderMsg: "تعال لقراءة القرآن والاستماع إلى التلاوة اليوم على نورايا.",
+        prayersTitle: "مواقيت الصلاة اليوم", settings: "الإعدادات", account: "حسابي",
+        clearLogs: "مسح السجل", back: "رجوع"
+      },
+      en: {
+        home: "Home", mushaf: "Mushaf", audio: "Audio", calendar: "Calendar",
+        creatorTitle: "Nooraya — App designed and developed by Alpha Bella Sow.",
+        creatorDesc: "A simple, peaceful space to read the Mushaf, listen to recitations, and follow prayer times.",
+        openAccount: "Create account", openMushaf: "Read Mushaf", reminderBtn: "Reminder: come read",
+        reminderMsg: "Come read the Quran and listen to today's recitation on Nooraya.",
+        prayersTitle: "Today's prayer times", settings: "Settings", account: "My account",
+        clearLogs: "Clear log", back: "Back"
+      }
+    };
+
+    const state = {
+      page: Number(localStorage.getItem("noor_page") || 1),
+      reciter: localStorage.getItem("noor_reciter") || RECITERS[0].id,
+      profile: JSON.parse(localStorage.getItem("noor_profile") || "null"),
+      shares: JSON.parse(localStorage.getItem("noor_shares") || "[]"),
+      settings: JSON.parse(localStorage.getItem("noor_settings") || '{"fontSize":1.55,"watermark":"alternate","themeMode":"auto","lang":"fr","reminders":true}'),
+      city: localStorage.getItem("noor_city") || "Conakry",
+      country: localStorage.getItem("noor_country") || "Guinée",
+      sentOtp: ""
+    };
+
+    const audioEl = document.getElementById("quranAudio");
+    const moreMenu = document.getElementById("moreMenu");
+
+    function resolveTheme() {
+      const mode = state.settings.themeMode || "auto";
+      if (mode !== "auto") return mode;
+      const h = new Date().getHours();
+      return (h >= 19 || h < 6) ? "night" : "classic";
+    }
+
+    function applyLanguage() {
+      const lang = state.settings.lang || "fr";
+      const t = I18N[lang] || I18N.fr;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.getElementById("tabHome").textContent = t.home;
+      document.getElementById("tabMushaf").textContent = t.mushaf;
+      document.getElementById("tabAudio").textContent = t.audio;
+      document.getElementById("tabCalendar").textContent = t.calendar;
+      document.getElementById("creatorTitle").textContent = t.creatorTitle;
+      document.getElementById("creatorDesc").textContent = t.creatorDesc;
+      document.getElementById("homeOpenAccount").textContent = t.openAccount;
+      document.getElementById("homeOpenMushaf").textContent = t.openMushaf;
+      document.getElementById("homeReminderBtn").textContent = t.reminderBtn;
+      document.getElementById("homePrayersTitle").textContent = t.prayersTitle;
+      document.getElementById("settingsTitle").textContent = t.settings;
+      document.getElementById("accountTitle").textContent = t.account;
+      document.getElementById("menuSettings").textContent = t.settings;
+      document.getElementById("menuAccount").textContent = t.account;
+      document.getElementById("menuClearLogs").textContent = t.clearLogs;
+      document.getElementById("settingsBackBtn").textContent = t.back;
+    }
+
+    function applySettings() {
+      const activeTheme = resolveTheme();
+      document.body.setAttribute("data-theme", activeTheme);
+      document.getElementById("homeThemeLabel").textContent = `Fond : ${state.settings.themeMode === "auto" ? "Auto (" + activeTheme + ")" : activeTheme}`;
+      document.documentElement.style.setProperty("--quran-size", `${state.settings.fontSize}rem`);
+      document.getElementById("fontSizeRange").value = state.settings.fontSize;
+      document.getElementById("fontSizeValue").textContent = Number(state.settings.fontSize).toFixed(2);
+      document.getElementById("watermarkMode").value = state.settings.watermark;
+      document.getElementById("themeModeSelect").value = state.settings.themeMode || "auto";
+      document.getElementById("languageSelect").value = state.settings.lang || "fr";
+      document.getElementById("reminderToggleBtn").textContent = state.settings.reminders !== false ? "Rappels : Activés" : "Rappels : Désactivés";
+      applyLanguage();
+      applyWatermark(state.page);
+    }
+
+    function applyWatermark(page) {
+      const frame = document.getElementById("mushafFrame");
+      frame.classList.remove("alt-watermark", "no-watermark");
+      if (state.settings.watermark === "off") frame.classList.add("no-watermark");
+      else if (state.settings.watermark === "alternate" && page % 2 === 0) frame.classList.add("alt-watermark");
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === name));
+      ["home", "mushaf", "audio", "calendar", "settings"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden-view", v !== name);
+      });
+      moreMenu.classList.remove("open");
+      updateHeaderSub(name);
+    }
+
+    function updateHeaderSub(tabName = "home") {
+      const p = state.profile;
+      const country = p?.country || state.country || "Pays";
+      document.getElementById("headerSub").textContent = tabName === "settings" ? "Paramètres • Mon compte" : `${country}${p?.phone ? " • " + p.phone : ""}`;
+    }
+
+    function juzForPage(p) { return Math.min(30, Math.max(1, Math.ceil(p / 20.13))); }
+    function hizbForPage(p) { return Math.min(60, Math.max(1, Math.ceil(p / 10.07))); }
+
+    function renderReciters() {
+      const box = document.getElementById("recitersList");
+      box.innerHTML = "";
+      RECITERS.forEach((r, idx) => {
+        const div = document.createElement("div");
+        div.className = `list-item ${state.reciter === r.id ? "active" : ""}`;
+        div.innerHTML = `<span><strong>${idx + 1}.</strong> ${r.name}</span><span class="muted">${state.reciter === r.id ? "Sélectionné" : "Écouter"}</span>`;
+        div.addEventListener("click", () => {
+          state.reciter = r.id;
+          localStorage.setItem("noor_reciter", r.id);
+          renderReciters();
+          playCurrentAudio();
+        });
+        box.appendChild(div);
+      });
+    }
+
+    async function detectCountry() {
+      const countryInput = document.getElementById("countryName");
+      if (state.profile?.country) {
+        countryInput.value = state.profile.country;
+        document.getElementById("calCountryInput").value = state.profile.country;
+        return;
+      }
+      try {
+        const res = await fetch("https://ipapi.co/json/");
+        const data = await res.json();
+        if (data?.country_name) {
+          state.country = data.country_name;
+          if (data.city) state.city = data.city;
+          localStorage.setItem("noor_country", state.country);
+          localStorage.setItem("noor_city", state.city);
+        }
+      } catch {}
+      countryInput.value = state.country;
+      document.getElementById("calCountryInput").value = state.country;
+      document.getElementById("cityInput").value = state.city;
+      updateHeaderSub();
+    }
+
+    function renderAccountForm() {
+      const p = state.profile;
+      const photo = localStorage.getItem("noor_photo");
+      const summaryImg = document.getElementById("accountSummaryAvatar");
+      const previewImg = document.getElementById("avatarPreview");
+
+      if (photo) {
+        summaryImg.src = photo;
+        summaryImg.style.display = "block";
+        previewImg.src = photo;
+        previewImg.style.display = "block";
+      }
+
+      if (!p) {
+        document.getElementById("accountSummaryName").textContent = "Aucun compte enregistré";
+        document.getElementById("accountSummaryMeta").textContent = "Profil local Nooraya";
+        updateHeaderSub();
+        return;
+      }
+
+      document.getElementById("countryName").value = p.country || state.country || "";
+      document.getElementById("otpChannel").value = p.channel || "sms";
+      document.getElementById("phoneInput").value = p.phone || "";
+      document.getElementById("emailInput").value = p.email || "";
+      document.getElementById("dobInput").value = p.dob || "";
+      document.getElementById("otpInput").value = p.otp || "";
+
+      document.getElementById("accountSummaryName").textContent = `${p.country || state.country} • ${p.phone || "Sans numéro"}`;
+      document.getElementById("accountSummaryMeta").textContent =
+        `${p.email || "Sans e-mail"} • ${p.dob || "—"} • ${(p.channel || "sms").toUpperCase()}`;
+
+      updateHeaderSub();
+    }
+
+    function renderLogs() {
+      const summary = document.getElementById("logSummary");
+      if (!state.shares.length) { summary.textContent = "Aucun partage récent."; return; }
+      const last = state.shares[state.shares.length - 1];
+      summary.textContent = `${state.shares.length} partage(s) — dernier : page ${last.page} (${last.at})`;
+    }
+
+    async function loadPage(p) {
+      const page = Math.min(604, Math.max(1, Number(p) || 1));
+      state.page = page;
+      localStorage.setItem("noor_page", String(page));
+      document.getElementById("pageInput").value = page;
+      document.getElementById("audioPageLabel").textContent = String(page);
+      document.getElementById("homePageNum").textContent = String(page);
+      applyWatermark(page);
+      document.getElementById("metaInfo").textContent = `Page ${page} / 604 • Juz' ${juzForPage(page)} • Hizb ${hizbForPage(page)}`;
+      const currentSurah = [...SURAHS].reverse().find(([, , start]) => start <= page) || SURAHS[0];
+      document.getElementById("surahSelect").value = String(currentSurah[2]);
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/page/${page}/quran-uthmani`);
+        const data = await res.json();
+        const ayahs = data?.data?.ayahs || [];
+        document.getElementById("mushafText").textContent = ayahs.map(a => `${a.text} ﴿${a.numberInSurah}﴾`).join(" ") || "Page indisponible.";
+      } catch {
+        document.getElementById("mushafText").textContent = "Connexion requise pour charger le texte de la page.";
+      }
+    }
+
+    async function loadCalendarAndTimes() {
+      const city = (document.getElementById("cityInput").value || state.city || "Conakry").trim();
+      const country = (document.getElementById("calCountryInput").value || state.country || "Guinée").trim();
+      state.city = city; state.country = country;
+      localStorage.setItem("noor_city", city); localStorage.setItem("noor_country", country);
+      const now = new Date();
+      const dateStr = `${String(now.getDate()).padStart(2,"0")}-${String(now.getMonth()+1).padStart(2,"0")}-${now.getFullYear()}`;
+      document.getElementById("calGregorianMain").textContent = now.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      try {
+        const res = await fetch(`https://api.aladhan.com/v1/timingsByCity/${dateStr}?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&method=3`);
+        const data = await res.json();
+        const h = data?.data?.date?.hijri;
+        const t = data?.data?.timings;
+        if (h) {
+          const hijriText = `${h.day} ${h.month.en} ${h.year} H`;
+          document.getElementById("hijriInfo").textContent = hijriText;
+          document.getElementById("homeHijri").textContent = hijriText;
+          document.getElementById("calHijriMain").textContent = hijriText;
+        }
+        if (t) {
+          const prayers = [["Fajr", t.Fajr], ["Dhuhr", t.Dhuhr], ["Asr", t.Asr], ["Maghrib", t.Maghrib], ["Isha", t.Isha], ["Sunrise", t.Sunrise]];
+          const html = prayers.map(([k, v]) => `<div class="prayer-box"><span>${k}</span><strong>${v}</strong></div>`).join("");
+          document.getElementById("homePrayerGrid").innerHTML = html;
+          document.getElementById("calPrayerGrid").innerHTML = html;
+          document.getElementById("homeCityLabel").textContent = `${city}, ${country}`;
+        }
+      } catch {
+        document.getElementById("homeCityLabel").textContent = `${city} (hors-ligne)`;
+      }
+    }
+
+    async function shareCurrentPage() {
+      const text = `Nooraya — Page ${state.page}/604 (Juz' ${juzForPage(state.page)}, Hizb ${hizbForPage(state.page)})`;
+      const capShare = window.Capacitor?.Plugins?.Share;
+      if (capShare?.share) await capShare.share({ title: "Nooraya", text });
+      else if (navigator.share) await navigator.share({ title: "Nooraya", text });
+      state.shares.push({ page: state.page, at: new Date().toLocaleTimeString() });
+      localStorage.setItem("noor_shares", JSON.stringify(state.shares.slice(-30)));
+      renderLogs();
+    }
+
+    function playCurrentAudio() {
+      const pad = String(state.page).padStart(3, "0");
+      audioEl.src = `https://everyayah.com/data/${state.reciter}/PageMp3s/Page${pad}.mp3`;
+      audioEl.play().catch(() => {});
+    }
+
+    const triggerReminder = async () => {
+      if (state.settings.reminders === false) return;
+      const t = I18N[state.settings.lang] || I18N.fr;
+      if (!("Notification" in window)) return;
+      const perm = await Notification.requestPermission();
+      if (perm === "granted") new Notification("Nooraya", { body: t.reminderMsg });
+    };
+
+    SURAHS.forEach(([num, name, startPage]) => {
+      const opt = document.createElement("option");
+      opt.value = startPage;
+      opt.textContent = `${num}. ${name} — p.${startPage}`;
+      document.getElementById("surahSelect").appendChild(opt);
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+    document.getElementById("moreMenuBtn").addEventListener("click", (e) => { e.stopPropagation(); moreMenu.classList.toggle("open"); });
+    document.addEventListener("click", () => moreMenu.classList.remove("open"));
+    moreMenu.addEventListener("click", (e) => {
+      const action = e.target?.dataset?.action;
+      if (!action) return;
+      if (action === "settings" || action === "account") switchTab("settings");
+      if (action === "clear-logs") { state.shares = []; localStorage.removeItem("noor_shares"); renderLogs(); }
+    });
+
+    document.getElementById("homeOpenMushaf").addEventListener("click", () => switchTab("mushaf"));
+    document.getElementById("homeOpenAccount").addEventListener("click", () => switchTab("settings"));
+    document.getElementById("homePlayBtn").addEventListener("click", playCurrentAudio);
+    document.getElementById("homeShareBtn").addEventListener("click", shareCurrentPage);
+    document.getElementById("homeReminderBtn").addEventListener("click", triggerReminder);
+    document.getElementById("settingsReminderBtn").addEventListener("click", triggerReminder);
+    document.getElementById("settingsBackBtn").addEventListener("click", () => switchTab("home"));
+    document.getElementById("surahSelect").addEventListener("change", (e) => loadPage(e.target.value));
+    document.getElementById("pageInput").addEventListener("change", (e) => loadPage(e.target.value));
+    document.getElementById("prevBtn").addEventListener("click", () => loadPage(state.page - 1));
+    document.getElementById("nextBtn").addEventListener("click", () => loadPage(state.page + 1));
+    document.getElementById("shareBtn").addEventListener("click", shareCurrentPage);
+    document.getElementById("audioBtn").addEventListener("click", playCurrentAudio);
+    document.getElementById("audioPlayBtn").addEventListener("click", playCurrentAudio);
+    document.getElementById("audioPauseBtn").addEventListener("click", () => audioEl.pause());
+    document.getElementById("refreshTimesBtn").addEventListener("click", loadCalendarAndTimes);
+
+    const saveSettings = () => { localStorage.setItem("noor_settings", JSON.stringify(state.settings)); applySettings(); };
+    document.getElementById("languageSelect").addEventListener("change", (e) => { state.settings.lang = e.target.value; saveSettings(); });
+    document.getElementById("themeModeSelect").addEventListener("change", (e) => { state.settings.themeMode = e.target.value; saveSettings(); });
+    document.getElementById("fontSizeRange").addEventListener("input", (e) => { state.settings.fontSize = Number(e.target.value); saveSettings(); });
+    document.getElementById("watermarkMode").addEventListener("change", (e) => { state.settings.watermark = e.target.value; saveSettings(); });
+    document.getElementById("reminderToggleBtn").addEventListener("click", () => { state.settings.reminders = state.settings.reminders === false; saveSettings(); });
+
+    document.getElementById("photoInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = document.getElementById("avatarPreview");
+        img.src = String(reader.result || ""); img.style.display = "block";
+        localStorage.setItem("noor_photo", String(reader.result || ""));
+        renderAccountForm();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("sendOtpBtn").addEventListener("click", () => {
+      const channel = document.getElementById("otpChannel").value;
+      const phone = document.getElementById("phoneInput").value.trim();
+      const email = document.getElementById("emailInput").value.trim();
+      if (channel === "sms" && !phone) { document.getElementById("otpStatus").textContent = "Entre un numéro pour le SMS."; return; }
+      if (channel === "email" && !email) { document.getElementById("otpStatus").textContent = "Entre un e-mail pour le code."; return; }
+      state.sentOtp = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById("otpStatus").textContent = `Code démo (${channel.toUpperCase()}) : ${state.sentOtp}`;
+    });
+
+    document.getElementById("accountForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const otp = document.getElementById("otpInput").value.trim();
+      if (state.sentOtp && otp && otp !== state.sentOtp) { document.getElementById("otpStatus").textContent = "Code incorrect."; return; }
+      state.profile = {
+        country: document.getElementById("countryName").value.trim() || state.country,
+        channel: document.getElementById("otpChannel").value,
+        phone: document.getElementById("phoneInput").value.trim(),
+        email: document.getElementById("emailInput").value.trim(),
+        dob: document.getElementById("dobInput").value,
+        otp
+      };
+      localStorage.setItem("noor_profile", JSON.stringify(state.profile));
+      document.getElementById("otpStatus").textContent = "Compte enregistré.";
+      renderAccountForm();
+      updateHeaderSub("settings");
+    });
+
+    document.getElementById("resetAccountBtn").addEventListener("click", () => {
+      state.profile = null; localStorage.removeItem("noor_profile"); localStorage.removeItem("noor_photo");
+      document.getElementById("accountForm").reset();
+      document.getElementById("avatarPreview").style.display = "none";
+      document.getElementById("accountSummaryAvatar").style.display = "none";
+      document.getElementById("otpStatus").textContent = "Compte réinitialisé.";
+      renderAccountForm();
+      updateHeaderSub("settings");
+    });
+
+    applySettings();
+    renderReciters();
+    renderLogs();
+    detectCountry().then(() => { renderAccountForm(); loadCalendarAndTimes(); });
+    loadPage(state.page);
+  </script>
+</body>
+</html>
