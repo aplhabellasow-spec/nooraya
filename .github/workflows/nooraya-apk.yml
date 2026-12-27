@@ -1,0 +1,32 @@
+name: Nooraya Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: |
+          mkdir -p www
+          cp index.html www/index.html
+          test -f manifest.json && cp manifest.json www/manifest.json || true
+          test -f sw.js && cp sw.js www/sw.js || true
+          test -f package.json || npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/share
+          echo '{"appId":"com.alphabellasow.nooraya","appName":"Nooraya","webDir":"www"}' > capacitor.config.json
+          test -d android || npx cap add android
+          npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nooraya-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
