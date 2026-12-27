@@ -1,0 +1,54 @@
+name: Nooraya Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Assets
+        run: mkdir -p www && cp index.html www/index.html && (test -f manifest.json && cp manifest.json www/ || true) && (test -f sw.js && cp sw.js www/ || true)
+      - name: Capacitor
+        run: test -f package.json || npm init -y && npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/share && printf '{"appId":"com.alphabellasow.nooraya","appName":"Nooraya","webDir":"www"}' > capacitor.config.json && (test -d android || npx cap add android) && npx cap sync android
+      - name: App Icon
+        run: |
+          python3 - <<'PY'
+          import glob, os, shutil
+          src = "assets/icon.png"
+          if not os.path.exists(src) and os.path.exists("icon.png"):
+              src = "icon.png"
+          res = "android/app/src/main/res"
+          if os.path.exists(src):
+              sizes = {"mipmap-mdpi":48,"mipmap-hdpi":72,"mipmap-xhdpi":96,"mipmap-xxhdpi":144,"mipmap-xxxhdpi":192}
+              for d, px in sizes.items():
+                  p = os.path.join(res, d)
+                  os.makedirs(p, exist_ok=True)
+                  for name in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
+                      dst = os.path.join(p, name)
+                      if shutil.which("convert"):
+                          os.system(f'convert "{src}" -gravity center -crop 1:1 +repage -resize {px}x{px}! "{dst}"')
+                      else:
+                          shutil.copyfile(src, dst)
+              vals = os.path.join(res, "values")
+              os.makedirs(vals, exist_ok=True)
+              with open(os.path.join(vals, "nooraya_colors.xml"), "w") as f:
+                  f.write('<resources><color name="noor_bg">#070b12</color></resources>\n')
+              for xml in glob.glob(os.path.join(res, "mipmap-anydpi-v26", "*.xml")):
+                  with open(xml, "w") as f:
+                      f.write('<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n  <background android:drawable="@color/noor_bg"/>\n  <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n')
+          PY
+      - name: APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nooraya-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
